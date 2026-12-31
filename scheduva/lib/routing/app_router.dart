@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../screens/category_schemes_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/register_screen.dart';
@@ -35,6 +36,12 @@ class AppRouter {
       case AppRoutes.home:
         return MaterialPageRoute<void>(
           builder: (_) => const HomeScreen(),
+          settings: settings,
+        );
+      case AppRoutes.categorySchemes:
+        final categoryName = (settings.arguments as String?) ?? 'Schemes';
+        return MaterialPageRoute<void>(
+          builder: (_) => CategorySchemesScreen(categoryName: categoryName),
           settings: settings,
         );
       default:

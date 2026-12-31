@@ -13,11 +13,13 @@ class HomeScreen extends StatelessWidget {
 
   static const List<_SchemeCategory> _categories = [
     _SchemeCategory('Education', Icons.school_outlined, Color(0xFF1E5AA8)),
-    _SchemeCategory('Healthcare', Icons.local_hospital_outlined, Color(0xFF1B7F4D)),
-    _SchemeCategory('Housing', Icons.home_work_outlined, Color(0xFF8C4A1E)),
     _SchemeCategory('Agriculture', Icons.agriculture_outlined, Color(0xFF2E7D32)),
+    _SchemeCategory('Healthcare', Icons.local_hospital_outlined, Color(0xFF1B7F4D)),
     _SchemeCategory('Employment', Icons.work_outline, Color(0xFF5C4B99)),
-    _SchemeCategory('Senior Care', Icons.elderly_outlined, Color(0xFF0A6C82)),
+    _SchemeCategory('Women Welfare', Icons.volunteer_activism_outlined, Color(0xFFB53D77)),
+    _SchemeCategory('Senior Citizens', Icons.elderly_outlined, Color(0xFF0A6C82)),
+    _SchemeCategory('Housing', Icons.home_work_outlined, Color(0xFF8C4A1E)),
+    _SchemeCategory('Financial Assistance', Icons.account_balance_wallet_outlined, Color(0xFF0A2E5C)),
   ];
 
   static const List<_FeaturedScheme> _featuredSchemes = [
@@ -293,39 +295,47 @@ class HomeScreen extends StatelessWidget {
             physics: const NeverScrollableScrollPhysics(),
             itemCount: _categories.length,
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
+              crossAxisCount: 2,
               crossAxisSpacing: 10,
               mainAxisSpacing: 10,
-              childAspectRatio: 1.05,
+              childAspectRatio: 2.35,
             ),
             itemBuilder: (context, index) {
               final cat = _categories[index];
               return Card(
                 child: InkWell(
                   borderRadius: BorderRadius.circular(12),
-                  onTap: () => _showComingSoon(context, '${cat.name} Schemes'),
+                  onTap: () {
+                    Navigator.of(context).pushNamed(
+                      AppRoutes.categorySchemes,
+                      arguments: cat.name,
+                    );
+                  },
                   child: Padding(
-                    padding: const EdgeInsets.all(10),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    child: Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(10),
+                          padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
                             color: cat.color.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: Icon(cat.icon, color: cat.color, size: 22),
+                          child: Icon(cat.icon, color: cat.color, size: 20),
                         ),
-                        const SizedBox(height: 8),
-                        Text(
-                          cat.name,
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.slateText,
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            cat.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.slateText,
+                            ),
                           ),
                         ),
                       ],
