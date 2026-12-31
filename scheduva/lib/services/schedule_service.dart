@@ -12,12 +12,14 @@ class ScheduleService {
     required String title,
     String description = '',
     required DateTime startTime,
+    String category = 'General',
   }) {
     return ScheduleItem(
       id: _uuid.v4(),
       title: title.trim(),
       description: description.trim(),
       startTime: startTime,
+      category: category,
     );
   }
 

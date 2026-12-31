@@ -6,6 +6,7 @@ import '../screens/calendar_screen.dart';
 import '../screens/category_schemes_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/login_screen.dart';
+import '../screens/my_events_screen.dart';
 import '../screens/register_screen.dart';
 import '../screens/scheme_details_screen.dart';
 import '../screens/schemes_screen.dart';
@@ -64,6 +65,11 @@ class AppRouter {
       case AppRoutes.calendar:
         return MaterialPageRoute<void>(
           builder: (_) => const CalendarScreen(),
+          settings: settings,
+        );
+      case AppRoutes.myEvents:
+        return MaterialPageRoute<void>(
+          builder: (_) => const MyEventsScreen(),
           settings: settings,
         );
       case AppRoutes.categorySchemes:

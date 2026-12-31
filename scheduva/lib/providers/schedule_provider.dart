@@ -40,13 +40,36 @@ class ScheduleProvider extends ChangeNotifier {
     required String title,
     String description = '',
     required DateTime startTime,
+    String category = 'General',
   }) async {
     final newItem = _service.createItem(
       title: title,
       description: description,
       startTime: startTime,
+      category: category,
     );
     _items = _service.sortByStartTime([..._items, newItem]);
+    notifyListeners();
+    await _repository.saveAll(_items);
+  }
+
+  Future<void> updateItem({
+    required String id,
+    required String title,
+    String description = '',
+    required DateTime startTime,
+    String category = 'General',
+  }) async {
+    final index = _items.indexWhere((item) => item.id == id);
+    if (index == -1) return;
+
+    _items[index] = _items[index].copyWith(
+      title: title.trim(),
+      description: description.trim(),
+      startTime: startTime,
+      category: category,
+    );
+    _items = _service.sortByStartTime(_items);
     notifyListeners();
     await _repository.saveAll(_items);
   }
