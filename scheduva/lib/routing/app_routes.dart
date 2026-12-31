@@ -14,5 +14,6 @@ class AppRoutes {
   static const String myTasks = '/my-tasks';
   static const String notifications = '/notifications';
   static const String favouritesDocuments = '/favourites-documents';
+  static const String references = '/references';
   static const String categorySchemes = '/categories/schemes';
 }
