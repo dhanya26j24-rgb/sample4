@@ -36,6 +36,11 @@ jobs:
       - name: Check Flutter version
         run: flutter --version
 
+      - name: Regenerate compatible Android wrapper files
+        run: |
+          rm -rf android
+          flutter create . --platforms=android --org com.scheduva --project-name scheduva
+
       - name: Install dependencies
         run: flutter pub get
 
