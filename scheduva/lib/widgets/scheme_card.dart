@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../core/theme/app_colors.dart';
 import '../models/government_scheme.dart';
+import '../routing/app_routes.dart';
 
 class SchemeCard extends StatelessWidget {
   const SchemeCard({
@@ -28,8 +29,16 @@ class SchemeCard extends StatelessWidget {
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () {
+          Navigator.of(context).pushNamed(
+            AppRoutes.schemeDetails,
+            arguments: scheme,
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -106,6 +115,7 @@ class SchemeCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

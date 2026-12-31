@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../models/government_scheme.dart';
 import '../screens/category_schemes_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/register_screen.dart';
+import '../screens/scheme_details_screen.dart';
 import '../screens/schemes_screen.dart';
 import '../screens/splash_screen.dart';
 import '../screens/welcome_screen.dart';
@@ -43,6 +45,12 @@ class AppRouter {
         final initialCategory = (settings.arguments as String?) ?? 'All';
         return MaterialPageRoute<void>(
           builder: (_) => SchemesScreen(initialCategory: initialCategory),
+          settings: settings,
+        );
+      case AppRoutes.schemeDetails:
+        final scheme = settings.arguments as GovernmentScheme;
+        return MaterialPageRoute<void>(
+          builder: (_) => SchemeDetailsScreen(scheme: scheme),
           settings: settings,
         );
       case AppRoutes.categorySchemes:
