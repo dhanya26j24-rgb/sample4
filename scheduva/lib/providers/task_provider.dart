@@ -20,6 +20,46 @@ class TaskProvider extends ChangeNotifier {
   List<TaskItem> get tasks => List.unmodifiable(_tasks);
   bool get isLoading => _isLoading;
 
+  bool isOverdue(TaskItem task) {
+    if (task.status == TaskStatus.completed) return false;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final dueDay = DateTime(
+      task.dueDate.year,
+      task.dueDate.month,
+      task.dueDate.day,
+    );
+    return dueDay.isBefore(today);
+  }
+
+  int get completedCount =>
+      _tasks.where((t) => t.status == TaskStatus.completed).length;
+
+  int get overdueCount => _tasks.where(isOverdue).length;
+
+  int get pendingCount => _tasks
+      .where((t) => t.status != TaskStatus.completed && !isOverdue(t))
+      .length;
+
+  double get completionRate =>
+      _tasks.isEmpty ? 0.0 : completedCount / _tasks.length;
+
+  int get completionPercentage => (completionRate * 100).round();
+
+  List<TaskItem> get upcomingDeadlines {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    return _tasks
+        .where((t) {
+          if (t.status == TaskStatus.completed) return false;
+          final dueDay =
+              DateTime(t.dueDate.year, t.dueDate.month, t.dueDate.day);
+          return !dueDay.isBefore(today);
+        })
+        .take(3)
+        .toList();
+  }
+
   Future<void> loadTasks() async {
     _isLoading = true;
     notifyListeners();

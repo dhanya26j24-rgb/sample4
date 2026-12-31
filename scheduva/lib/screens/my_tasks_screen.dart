@@ -229,88 +229,213 @@ class MyTasksScreen extends StatelessWidget {
             );
           }
 
-          return ListView.builder(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
-            itemCount: provider.tasks.length,
-            itemBuilder: (context, index) {
-              final task = provider.tasks[index];
-              final isDone = task.status == TaskStatus.completed;
-              final pColor = _priorityColor(task.priority);
+          final upcoming = provider.upcomingDeadlines;
 
-              return Card(
-                margin: const EdgeInsets.only(bottom: 12),
-                child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 8,
-                  ),
-                  leading: Checkbox(
-                    value: isDone,
-                    onChanged: (_) => provider.toggleCompleted(task.id),
-                  ),
-                  title: Text(
-                    task.name,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: isDone ? AppColors.mutedText : AppColors.navyBlue,
-                      decoration: isDone ? TextDecoration.lineThrough : null,
-                    ),
-                  ),
-                  subtitle: Column(
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
+            children: [
+              // Task Completion Tracking Summary
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (task.description.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(task.description, style: theme.textTheme.bodySmall),
-                      ],
-                      const SizedBox(height: 6),
-                      Text(
-                        'Due: ${DateFormat('dd MMM yyyy').format(task.dueDate)}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppColors.lightBlue,
-                          fontWeight: FontWeight.w600,
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Completion Progress',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: AppColors.navyBlue,
+                            ),
+                          ),
+                          Text(
+                            '${provider.completionPercentage}%',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: AppColors.lightBlue,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: LinearProgressIndicator(
+                          value: provider.completionRate,
+                          minHeight: 8,
+                          backgroundColor: AppColors.skyBlue,
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            AppColors.navyBlue,
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 6),
-                      Wrap(
-                        spacing: 6,
+                      const SizedBox(height: 14),
+                      Row(
                         children: [
-                          _Badge(
-                            label: _priorityLabel(task.priority),
-                            color: pColor,
+                          _StatPill(
+                            label: 'Pending',
+                            count: provider.pendingCount,
+                            color: AppColors.lightBlue,
                           ),
-                          _Badge(
-                            label: _statusLabel(task.status),
-                            color: isDone
-                                ? AppColors.success
-                                : AppColors.navyBlue,
+                          const SizedBox(width: 8),
+                          _StatPill(
+                            label: 'Completed',
+                            count: provider.completedCount,
+                            color: AppColors.success,
+                          ),
+                          const SizedBox(width: 8),
+                          _StatPill(
+                            label: 'Overdue',
+                            count: provider.overdueCount,
+                            color: AppColors.error,
                           ),
                         ],
                       ),
                     ],
                   ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        tooltip: 'Edit',
-                        icon: const Icon(Icons.edit_outlined, size: 20),
-                        onPressed: () =>
-                            _showTaskSheet(context, existing: task),
-                      ),
-                      IconButton(
-                        tooltip: 'Delete',
-                        icon: const Icon(
-                          Icons.delete_outline,
-                          size: 20,
-                          color: AppColors.error,
-                        ),
-                        onPressed: () => provider.deleteTask(task.id),
-                      ),
-                    ],
+                ),
+              ),
+              if (upcoming.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text(
+                  'Upcoming Deadlines',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: AppColors.navyBlue,
                   ),
                 ),
-              );
-            },
+                const SizedBox(height: 8),
+                ...upcoming.map(
+                  (t) => Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Card(
+                      color: AppColors.skyBlue,
+                      child: ListTile(
+                        dense: true,
+                        leading: const Icon(
+                          Icons.schedule_rounded,
+                          size: 18,
+                          color: AppColors.navyBlue,
+                        ),
+                        title: Text(
+                          t.name,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.navyBlue,
+                          ),
+                        ),
+                        trailing: Text(
+                          DateFormat('dd MMM').format(t.dueDate),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.lightBlue,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              Text(
+                'All Tasks',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: AppColors.navyBlue,
+                ),
+              ),
+              const SizedBox(height: 8),
+              ...provider.tasks.map((task) {
+                final isDone = task.status == TaskStatus.completed;
+                final overdue = provider.isOverdue(task);
+                final pColor = _priorityColor(task.priority);
+
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
+                    leading: Checkbox(
+                      value: isDone,
+                      onChanged: (_) => provider.toggleCompleted(task.id),
+                    ),
+                    title: Text(
+                      task.name,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color:
+                            isDone ? AppColors.mutedText : AppColors.navyBlue,
+                        decoration: isDone ? TextDecoration.lineThrough : null,
+                      ),
+                    ),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (task.description.isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            task.description,
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                        const SizedBox(height: 6),
+                        Text(
+                          'Due: ${DateFormat('dd MMM yyyy').format(task.dueDate)}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: overdue
+                                ? AppColors.error
+                                : AppColors.lightBlue,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 6,
+                          children: [
+                            _Badge(
+                              label: _priorityLabel(task.priority),
+                              color: pColor,
+                            ),
+                            _Badge(
+                              label: overdue
+                                  ? 'Overdue'
+                                  : _statusLabel(task.status),
+                              color: overdue
+                                  ? AppColors.error
+                                  : isDone
+                                      ? AppColors.success
+                                      : AppColors.navyBlue,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: 'Edit',
+                          icon: const Icon(Icons.edit_outlined, size: 20),
+                          onPressed: () =>
+                              _showTaskSheet(context, existing: task),
+                        ),
+                        IconButton(
+                          tooltip: 'Delete',
+                          icon: const Icon(
+                            Icons.delete_outline,
+                            size: 20,
+                            color: AppColors.error,
+                          ),
+                          onPressed: () => provider.deleteTask(task.id),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+            ],
           );
         },
       ),
@@ -318,6 +443,52 @@ class MyTasksScreen extends StatelessWidget {
         onPressed: () => _showTaskSheet(context),
         icon: const Icon(Icons.add),
         label: const Text('Add Task'),
+      ),
+    );
+  }
+}
+
+class _StatPill extends StatelessWidget {
+  const _StatPill({
+    required this.label,
+    required this.count,
+    required this.color,
+  });
+
+  final String label;
+  final int count;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Column(
+          children: [
+            Text(
+              '$count',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: color,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
