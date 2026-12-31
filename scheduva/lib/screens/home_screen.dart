@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../core/constants/app_constants.dart';
 import '../providers/schedule_provider.dart';
 import '../widgets/schedule_card.dart';
+import '../widgets/summary_card.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -134,7 +135,7 @@ class HomeScreen extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: _SummaryCard(
+                    child: SummaryCard(
                       label: 'Pending',
                       count: provider.pendingCount,
                       icon: Icons.pending_actions,
@@ -143,7 +144,7 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: _SummaryCard(
+                    child: SummaryCard(
                       label: 'Completed',
                       count: provider.completedCount,
                       icon: Icons.check_circle_outline,
@@ -196,54 +197,6 @@ class HomeScreen extends StatelessWidget {
         onPressed: () => _showAddEventSheet(context),
         icon: const Icon(Icons.add),
         label: const Text('Add'),
-      ),
-    );
-  }
-}
-
-class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({
-    required this.label,
-    required this.count,
-    required this.icon,
-    required this.color,
-  });
-
-  final String label;
-  final int count;
-  final IconData icon;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Icon(icon, color: color, size: 28),
-            const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '$count',
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                Text(
-                  label,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
       ),
     );
   }

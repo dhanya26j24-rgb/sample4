@@ -1,15 +1,18 @@
 import 'package:flutter/foundation.dart';
-import 'package:uuid/uuid.dart';
 
 import '../models/schedule_item.dart';
-import '../services/storage_service.dart';
+import '../repositories/schedule_repository.dart';
+import '../services/schedule_service.dart';
 
 class ScheduleProvider extends ChangeNotifier {
-  ScheduleProvider({StorageService? storageService})
-      : _storageService = storageService ?? StorageService();
+  ScheduleProvider({
+    ScheduleRepository? repository,
+    ScheduleService? service,
+  })  : _repository = repository ?? const ScheduleRepository(),
+        _service = service ?? ScheduleService();
 
-  final StorageService _storageService;
-  final Uuid _uuid = const Uuid();
+  final ScheduleRepository _repository;
+  final ScheduleService _service;
 
   List<ScheduleItem> _items = [];
   bool _isLoading = false;
@@ -24,28 +27,11 @@ class ScheduleProvider extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    final saved = await _storageService.loadItems();
-    if (saved.isNotEmpty) {
-      _items = saved;
-    } else {
-      final now = DateTime.now();
-      _items = [
-        ScheduleItem(
-          id: _uuid.v4(),
-          title: 'Morning Standup',
-          description: 'Quick sync with the team on daily goals',
-          startTime: DateTime(now.year, now.month, now.day, 9, 30),
-        ),
-        ScheduleItem(
-          id: _uuid.v4(),
-          title: 'Project Planning',
-          description: 'Review upcoming milestones for Scheduva',
-          startTime: DateTime(now.year, now.month, now.day, 14, 0),
-        ),
-      ];
-    }
+    final saved = await _repository.fetchAll();
+    _items = _service.sortByStartTime(
+      saved.isNotEmpty ? saved : _service.defaultItems(),
+    );
 
-    _sortItems();
     _isLoading = false;
     notifyListeners();
   }
@@ -55,16 +41,14 @@ class ScheduleProvider extends ChangeNotifier {
     String description = '',
     required DateTime startTime,
   }) async {
-    final newItem = ScheduleItem(
-      id: _uuid.v4(),
-      title: title.trim(),
-      description: description.trim(),
+    final newItem = _service.createItem(
+      title: title,
+      description: description,
       startTime: startTime,
     );
-    _items.add(newItem);
-    _sortItems();
+    _items = _service.sortByStartTime([..._items, newItem]);
     notifyListeners();
-    await _storageService.saveItems(_items);
+    await _repository.saveAll(_items);
   }
 
   Future<void> toggleCompleted(String id) async {
@@ -75,16 +59,12 @@ class ScheduleProvider extends ChangeNotifier {
       isCompleted: !_items[index].isCompleted,
     );
     notifyListeners();
-    await _storageService.saveItems(_items);
+    await _repository.saveAll(_items);
   }
 
   Future<void> deleteItem(String id) async {
     _items.removeWhere((item) => item.id == id);
     notifyListeners();
-    await _storageService.saveItems(_items);
-  }
-
-  void _sortItems() {
-    _items.sort((a, b) => a.startTime.compareTo(b.startTime));
+    await _repository.saveAll(_items);
   }
 }

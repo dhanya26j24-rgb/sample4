@@ -9,11 +9,14 @@ lib/
 ├── core/
 │   ├── constants/      # App-wide constants and strings
 │   └── theme/          # Material 3 light & dark themes
-├── models/             # Data models (e.g., ScheduleItem)
-├── providers/          # State management (Provider)
+├── models/             # Data models (ScheduleItem)
+├── providers/          # State management (ScheduleProvider)
+├── repositories/       # Data access layer (ScheduleRepository)
+├── routing/            # Route names and generator (AppRoutes, AppRouter)
 ├── screens/            # App screens (HomeScreen)
-├── services/           # Local storage / API services
-├── widgets/            # Reusable UI components
+├── services/           # Domain/business logic (ScheduleService)
+├── storage/            # Low-level local storage wrapper (LocalStorage)
+├── widgets/            # Reusable UI components (ScheduleCard, SummaryCard)
 └── main.dart           # App entry point
 ```
 
