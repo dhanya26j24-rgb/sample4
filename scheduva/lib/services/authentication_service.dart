@@ -169,6 +169,56 @@ class AuthenticationService {
     return _repository.findById(sessionId);
   }
 
+  /// Updates an existing user's profile details in SQLite.
+  Future<UserAccount> updateProfile({
+    required UserAccount currentUser,
+    required String name,
+    required String email,
+    required String phone,
+  }) async {
+    final cleanName = name.trim();
+    final cleanEmail = email.trim().toLowerCase();
+    final cleanPhone = phone.trim();
+
+    if (cleanName.length < 2) {
+      throw const AuthenticationException(
+        'Please enter a valid full name.',
+        code: 'invalid_name',
+      );
+    }
+    if (!RegExp(r'^[\w.+-]+@[\w-]+\.[\w.-]+$').hasMatch(cleanEmail)) {
+      throw const AuthenticationException(
+        'Please enter a valid email address.',
+        code: 'invalid_email',
+      );
+    }
+    final digitsOnly = cleanPhone.replaceAll(RegExp(r'\D'), '');
+    if (digitsOnly.length < 10 || digitsOnly.length > 15) {
+      throw const AuthenticationException(
+        'Please enter a valid phone number (10–15 digits).',
+        code: 'invalid_phone',
+      );
+    }
+
+    if (cleanEmail != currentUser.email.toLowerCase()) {
+      final existing = await _repository.findByEmail(cleanEmail);
+      if (existing != null && existing.id != currentUser.id) {
+        throw const AuthenticationException(
+          'An account with this email address already exists.',
+          code: 'duplicate_email',
+        );
+      }
+    }
+
+    final updated = currentUser.copyWith(
+      name: cleanName,
+      email: cleanEmail,
+      phone: cleanPhone,
+    );
+    await _repository.updateUser(updated);
+    return updated;
+  }
+
   Future<String?> getRememberedUsername() {
     return _repository.getRememberedUsername();
   }

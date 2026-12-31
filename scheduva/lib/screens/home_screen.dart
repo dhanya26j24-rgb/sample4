@@ -233,6 +233,13 @@ class HomeScreen extends StatelessWidget {
             },
           ),
           IconButton(
+            tooltip: 'My Profile',
+            icon: const Icon(Icons.account_circle_outlined),
+            onPressed: () {
+              Navigator.of(context).pushNamed(AppRoutes.profile);
+            },
+          ),
+          IconButton(
             tooltip: 'Logout',
             icon: const Icon(Icons.logout_rounded),
             onPressed: () => _confirmLogout(context),

@@ -12,6 +12,7 @@ import '../screens/login_screen.dart';
 import '../screens/my_events_screen.dart';
 import '../screens/my_tasks_screen.dart';
 import '../screens/notifications_screen.dart';
+import '../screens/profile_screen.dart';
 import '../screens/register_screen.dart';
 import '../screens/scheme_details_screen.dart';
 import '../screens/schemes_screen.dart';
@@ -107,6 +108,11 @@ class AppRouter {
       case AppRoutes.analytics:
         return MaterialPageRoute<void>(
           builder: (_) => const AnalyticsScreen(),
+          settings: settings,
+        );
+      case AppRoutes.profile:
+        return MaterialPageRoute<void>(
+          builder: (_) => const ProfileScreen(),
           settings: settings,
         );
       case AppRoutes.categorySchemes:
