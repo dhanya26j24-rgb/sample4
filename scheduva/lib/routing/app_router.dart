@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../screens/home_screen.dart';
+import '../screens/login_screen.dart';
+import '../screens/register_screen.dart';
 import '../screens/splash_screen.dart';
 import '../screens/welcome_screen.dart';
 import 'app_routes.dart';
@@ -18,6 +20,16 @@ class AppRouter {
       case AppRoutes.welcome:
         return MaterialPageRoute<void>(
           builder: (_) => const WelcomeScreen(),
+          settings: settings,
+        );
+      case AppRoutes.login:
+        return MaterialPageRoute<void>(
+          builder: (_) => const LoginScreen(),
+          settings: settings,
+        );
+      case AppRoutes.register:
+        return MaterialPageRoute<void>(
+          builder: (_) => const RegisterScreen(),
           settings: settings,
         );
       case AppRoutes.home:
