@@ -8,6 +8,7 @@ import '../screens/home_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/my_events_screen.dart';
 import '../screens/my_tasks_screen.dart';
+import '../screens/notifications_screen.dart';
 import '../screens/register_screen.dart';
 import '../screens/scheme_details_screen.dart';
 import '../screens/schemes_screen.dart';
@@ -76,6 +77,11 @@ class AppRouter {
       case AppRoutes.myTasks:
         return MaterialPageRoute<void>(
           builder: (_) => const MyTasksScreen(),
+          settings: settings,
+        );
+      case AppRoutes.notifications:
+        return MaterialPageRoute<void>(
+          builder: (_) => const NotificationsScreen(),
           settings: settings,
         );
       case AppRoutes.categorySchemes:

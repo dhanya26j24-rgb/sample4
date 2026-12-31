@@ -12,5 +12,6 @@ class AppRoutes {
   static const String calendar = '/calendar';
   static const String myEvents = '/my-events';
   static const String myTasks = '/my-tasks';
+  static const String notifications = '/notifications';
   static const String categorySchemes = '/categories/schemes';
 }

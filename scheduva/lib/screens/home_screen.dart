@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../core/constants/app_constants.dart';
 import '../core/theme/app_colors.dart';
+import '../providers/notification_provider.dart';
 import '../providers/schedule_provider.dart';
 import '../providers/session_provider.dart';
 import '../routing/app_routes.dart';
@@ -203,8 +204,19 @@ class HomeScreen extends StatelessWidget {
         actions: [
           IconButton(
             tooltip: 'Notifications',
-            icon: const Icon(Icons.notifications_outlined),
-            onPressed: () => _showComingSoon(context, 'Notifications'),
+            icon: Consumer<NotificationProvider>(
+              builder: (context, notif, _) {
+                final unread = notif.unreadCount;
+                return Badge(
+                  isLabelVisible: unread > 0,
+                  label: Text('$unread'),
+                  child: const Icon(Icons.notifications_outlined),
+                );
+              },
+            ),
+            onPressed: () {
+              Navigator.of(context).pushNamed(AppRoutes.notifications);
+            },
           ),
           IconButton(
             tooltip: 'Logout',
