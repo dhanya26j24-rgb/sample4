@@ -293,7 +293,12 @@ class HomeScreen extends StatelessWidget {
               _QuickActionButton(
                 icon: Icons.folder_outlined,
                 label: 'Documents',
-                onTap: () => _showComingSoon(context, 'My Documents'),
+                onTap: () {
+                  Navigator.of(context).pushNamed(
+                    AppRoutes.favouritesDocuments,
+                    arguments: 1,
+                  );
+                },
               ),
             ],
           ),

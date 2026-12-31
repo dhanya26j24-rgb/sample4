@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
+import 'providers/favourites_documents_provider.dart';
 import 'providers/notification_provider.dart';
 import 'providers/schedule_provider.dart';
 import 'providers/session_provider.dart';
@@ -26,6 +27,9 @@ class ScheduvaApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => ScheduleProvider()..loadSchedule()),
         ChangeNotifierProvider(create: (_) => TaskProvider()..loadTasks()),
         ChangeNotifierProvider(create: (_) => NotificationProvider()),
+        ChangeNotifierProvider(
+          create: (_) => FavouritesDocumentsProvider()..loadAll(),
+        ),
       ],
       child: MaterialApp(
         title: AppConstants.appName,

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
 import '../core/theme/app_colors.dart';
 import '../models/government_scheme.dart';
+import '../providers/favourites_documents_provider.dart';
 import '../routing/app_routes.dart';
 
 class SchemeCard extends StatelessWidget {
@@ -105,13 +107,31 @@ class SchemeCard extends StatelessWidget {
             const SizedBox(height: 12),
             const Divider(),
             const SizedBox(height: 6),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed: () => _copyOfficialLink(context),
-                icon: const Icon(Icons.open_in_new_rounded, size: 16),
-                label: const Text('Official Website'),
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Consumer<FavouritesDocumentsProvider>(
+                  builder: (context, favProvider, _) {
+                    final isFav = favProvider.isFavourite(scheme.id);
+                    return IconButton(
+                      tooltip:
+                          isFav ? 'Remove from Favourites' : 'Save Favourite',
+                      icon: Icon(
+                        isFav
+                            ? Icons.favorite_rounded
+                            : Icons.favorite_border_rounded,
+                        color: isFav ? AppColors.error : AppColors.mutedText,
+                      ),
+                      onPressed: () => favProvider.toggleFavourite(scheme.id),
+                    );
+                  },
+                ),
+                TextButton.icon(
+                  onPressed: () => _copyOfficialLink(context),
+                  icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                  label: const Text('Official Website'),
+                ),
+              ],
             ),
           ],
         ),

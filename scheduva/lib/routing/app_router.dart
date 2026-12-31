@@ -4,6 +4,7 @@ import '../models/government_scheme.dart';
 import '../screens/application_guide_screen.dart';
 import '../screens/calendar_screen.dart';
 import '../screens/category_schemes_screen.dart';
+import '../screens/favourites_documents_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/my_events_screen.dart';
@@ -82,6 +83,12 @@ class AppRouter {
       case AppRoutes.notifications:
         return MaterialPageRoute<void>(
           builder: (_) => const NotificationsScreen(),
+          settings: settings,
+        );
+      case AppRoutes.favouritesDocuments:
+        final initialTab = (settings.arguments as int?) ?? 0;
+        return MaterialPageRoute<void>(
+          builder: (_) => FavouritesDocumentsScreen(initialTab: initialTab),
           settings: settings,
         );
       case AppRoutes.categorySchemes:
