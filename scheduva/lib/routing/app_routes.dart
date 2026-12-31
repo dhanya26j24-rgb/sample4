@@ -9,5 +9,6 @@ class AppRoutes {
   static const String schemes = '/schemes';
   static const String schemeDetails = '/schemes/details';
   static const String applicationGuide = '/schemes/guide';
+  static const String calendar = '/calendar';
   static const String categorySchemes = '/categories/schemes';
 }

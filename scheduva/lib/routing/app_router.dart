@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/government_scheme.dart';
 import '../screens/application_guide_screen.dart';
+import '../screens/calendar_screen.dart';
 import '../screens/category_schemes_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/login_screen.dart';
@@ -58,6 +59,11 @@ class AppRouter {
         final scheme = settings.arguments as GovernmentScheme;
         return MaterialPageRoute<void>(
           builder: (_) => ApplicationGuideScreen(scheme: scheme),
+          settings: settings,
+        );
+      case AppRoutes.calendar:
+        return MaterialPageRoute<void>(
+          builder: (_) => const CalendarScreen(),
           settings: settings,
         );
       case AppRoutes.categorySchemes:
