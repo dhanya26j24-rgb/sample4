@@ -5,6 +5,7 @@ import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
 import 'providers/schedule_provider.dart';
 import 'providers/session_provider.dart';
+import 'providers/task_provider.dart';
 import 'routing/app_router.dart';
 import 'routing/app_routes.dart';
 
@@ -22,6 +23,7 @@ class ScheduvaApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => SessionProvider()),
         ChangeNotifierProvider(create: (_) => ScheduleProvider()..loadSchedule()),
+        ChangeNotifierProvider(create: (_) => TaskProvider()..loadTasks()),
       ],
       child: MaterialApp(
         title: AppConstants.appName,
