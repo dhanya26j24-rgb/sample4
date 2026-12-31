@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 
 import '../core/theme/app_colors.dart';
 import '../models/government_scheme.dart';
+import '../providers/schedule_provider.dart';
 import '../routing/app_routes.dart';
 
 class SchemeDetailsScreen extends StatelessWidget {
@@ -211,6 +214,37 @@ class SchemeDetailsScreen extends StatelessWidget {
             },
             icon: const Icon(Icons.checklist_rounded),
             label: const Text('Start Application Guide'),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () {
+              DateTime reminderDate;
+              try {
+                reminderDate = DateFormat('d MMM yyyy').parseStrict(scheme.deadline);
+              } catch (_) {
+                reminderDate = DateTime.now().add(const Duration(days: 7));
+              }
+              context.read<ScheduleProvider>().addItem(
+                    title: '${scheme.name} Deadline',
+                    description: 'Application deadline reminder for ${scheme.department}.',
+                    startTime: DateTime(
+                      reminderDate.year,
+                      reminderDate.month,
+                      reminderDate.day,
+                      9,
+                      0,
+                    ),
+                    category: scheme.category,
+                  );
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Reminder added for ${scheme.name}.'),
+                  backgroundColor: AppColors.success,
+                ),
+              );
+            },
+            icon: const Icon(Icons.alarm_add_rounded),
+            label: const Text('Set Deadline Reminder'),
           ),
           const SizedBox(height: 10),
           OutlinedButton.icon(
