@@ -1,5 +1,8 @@
 import 'dart:convert';
+import 'dart:math';
 
+import 'package:crypto/crypto.dart';
+import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/user_account.dart';
@@ -19,13 +22,13 @@ class AuthenticationService {
   AuthenticationService({
     AuthRepository? repository,
     Uuid? uuid,
-  })  : _repository = repository ?? const AuthRepository(),
+  })  : _repository = repository ?? AuthRepository(),
         _uuid = uuid ?? const Uuid();
 
   final AuthRepository _repository;
   final Uuid _uuid;
 
-  /// Registers a new user account with validation and duplicate checks.
+  /// Registers a new user account in SQLite with validation and salted SHA-256 hashing.
   Future<UserAccount> register({
     required String name,
     required String username,
@@ -80,37 +83,51 @@ class AuthenticationService {
       );
     }
 
-    final users = await _repository.fetchUsers();
-
-    if (users.any((u) => u.username.toLowerCase() == cleanUsername)) {
+    if (await _repository.findByUsername(cleanUsername) != null) {
       throw const AuthenticationException(
         'An account with this username already exists.',
         code: 'duplicate_username',
       );
     }
-    if (users.any((u) => u.email.toLowerCase() == cleanEmail)) {
+    if (await _repository.findByEmail(cleanEmail) != null) {
       throw const AuthenticationException(
         'An account with this email address already exists.',
         code: 'duplicate_email',
       );
     }
 
+    final salt = _generateSalt();
     final newUser = UserAccount(
       id: _uuid.v4(),
       name: cleanName,
       username: cleanUsername,
       email: cleanEmail,
       phone: cleanPhone,
-      passwordHash: _hashPassword(password),
+      passwordHash: _hashPassword(password, salt),
+      passwordSalt: salt,
       createdAt: DateTime.now(),
     );
 
-    await _repository.saveUsers([...users, newUser]);
+    try {
+      await _repository.insertUser(newUser);
+    } on DatabaseException catch (e) {
+      if (e.isUniqueConstraintError()) {
+        throw const AuthenticationException(
+          'An account with this username or email already exists.',
+          code: 'duplicate_account',
+        );
+      }
+      throw const AuthenticationException(
+        'Could not save your account. Please try again.',
+        code: 'database_error',
+      );
+    }
+
     await _repository.saveSession(newUser.id);
     return newUser;
   }
 
-  /// Authenticates an existing user with username and password.
+  /// Authenticates an existing user against the SQLite database.
   Future<UserAccount> login({
     required String username,
     required String password,
@@ -125,20 +142,16 @@ class AuthenticationService {
       );
     }
 
-    final users = await _repository.fetchUsers();
-    final match = users.where(
-      (u) => u.username.toLowerCase() == cleanUsername,
-    );
-
-    if (match.isEmpty) {
+    final user = await _repository.findByUsername(cleanUsername);
+    if (user == null) {
       throw const AuthenticationException(
         'Invalid username or password.',
         code: 'invalid_credentials',
       );
     }
 
-    final user = match.first;
-    if (user.passwordHash != _hashPassword(password)) {
+    final computedHash = _hashPassword(password, user.passwordSalt);
+    if (computedHash != user.passwordHash) {
       throw const AuthenticationException(
         'Invalid username or password.',
         code: 'invalid_credentials',
@@ -153,12 +166,7 @@ class AuthenticationService {
   Future<UserAccount?> getCurrentUser() async {
     final sessionId = await _repository.getSessionUserId();
     if (sessionId == null) return null;
-
-    final users = await _repository.fetchUsers();
-    for (final user in users) {
-      if (user.id == sessionId) return user;
-    }
-    return null;
+    return _repository.findById(sessionId);
   }
 
   Future<String?> getRememberedUsername() {
@@ -169,11 +177,14 @@ class AuthenticationService {
     await _repository.clearSession();
   }
 
-  /// Lightweight deterministic hash for local demo authentication.
-  /// Replace with a server-side salted hash (e.g. Argon2/bcrypt) in production.
-  String _hashPassword(String password) {
-    const salt = 'scheduva_local_salt_v1';
-    final bytes = utf8.encode('$salt:$password');
+  String _generateSalt() {
+    final random = Random.secure();
+    final bytes = List<int>.generate(16, (_) => random.nextInt(256));
     return base64Url.encode(bytes);
+  }
+
+  String _hashPassword(String password, String salt) {
+    final bytes = utf8.encode('$salt:$password');
+    return sha256.convert(bytes).toString();
   }
 }
