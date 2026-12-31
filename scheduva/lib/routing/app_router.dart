@@ -9,6 +9,7 @@ import '../screens/category_schemes_screen.dart';
 import '../screens/eligibility_checker_screen.dart';
 import '../screens/favourites_documents_screen.dart';
 import '../screens/government_references_screen.dart';
+import '../screens/help_support_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/my_events_screen.dart';
@@ -125,6 +126,11 @@ class AppRouter {
       case AppRoutes.adminDashboard:
         return MaterialPageRoute<void>(
           builder: (_) => const AdminDashboardScreen(),
+          settings: settings,
+        );
+      case AppRoutes.helpSupport:
+        return MaterialPageRoute<void>(
+          builder: (_) => const HelpSupportScreen(),
           settings: settings,
         );
       case AppRoutes.categorySchemes:
