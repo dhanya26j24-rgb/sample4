@@ -4,6 +4,7 @@ import '../screens/category_schemes_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/register_screen.dart';
+import '../screens/schemes_screen.dart';
 import '../screens/splash_screen.dart';
 import '../screens/welcome_screen.dart';
 import 'app_routes.dart';
@@ -36,6 +37,12 @@ class AppRouter {
       case AppRoutes.home:
         return MaterialPageRoute<void>(
           builder: (_) => const HomeScreen(),
+          settings: settings,
+        );
+      case AppRoutes.schemes:
+        final initialCategory = (settings.arguments as String?) ?? 'All';
+        return MaterialPageRoute<void>(
+          builder: (_) => SchemesScreen(initialCategory: initialCategory),
           settings: settings,
         );
       case AppRoutes.categorySchemes:
