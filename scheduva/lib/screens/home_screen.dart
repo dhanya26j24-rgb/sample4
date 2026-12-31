@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 
 import '../core/constants/app_constants.dart';
 import '../providers/schedule_provider.dart';
+import '../providers/session_provider.dart';
+import '../routing/app_routes.dart';
 import '../widgets/schedule_card.dart';
 import '../widgets/summary_card.dart';
 
@@ -115,6 +117,38 @@ class HomeScreen extends StatelessWidget {
           AppConstants.appName,
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Logout',
+            icon: const Icon(Icons.logout_rounded),
+            onPressed: () async {
+              final confirmed = await showDialog<bool>(
+                context: context,
+                builder: (dialogContext) => AlertDialog(
+                  title: const Text('Logout'),
+                  content: const Text('Are you sure you want to sign out?'),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.of(dialogContext).pop(false),
+                      child: const Text('Cancel'),
+                    ),
+                    FilledButton(
+                      onPressed: () => Navigator.of(dialogContext).pop(true),
+                      child: const Text('Logout'),
+                    ),
+                  ],
+                ),
+              );
+              if (confirmed != true || !context.mounted) return;
+              await context.read<SessionProvider>().logout();
+              if (!context.mounted) return;
+              Navigator.of(context).pushNamedAndRemoveUntil(
+                AppRoutes.welcome,
+                (route) => false,
+              );
+            },
+          ),
+        ],
       ),
       body: Consumer<ScheduleProvider>(
         builder: (context, provider, _) {

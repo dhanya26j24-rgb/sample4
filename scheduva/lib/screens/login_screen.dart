@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../core/theme/app_colors.dart';
+import '../providers/session_provider.dart';
 import '../routing/app_routes.dart';
 import '../services/authentication_service.dart';
 
@@ -102,13 +104,14 @@ class _LoginScreenState extends State<LoginScreen> {
 
     setState(() => _isSubmitting = true);
     try {
-      await _authService.login(
+      final user = await _authService.login(
         username: _usernameController.text,
         password: _passwordController.text,
         rememberMe: _rememberMe,
       );
       if (!mounted) return;
 
+      context.read<SessionProvider>().setUser(user);
       Navigator.of(context).pushNamedAndRemoveUntil(
         AppRoutes.home,
         (route) => false,

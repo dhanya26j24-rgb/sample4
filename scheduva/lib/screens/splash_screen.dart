@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../core/constants/app_constants.dart';
 import '../core/theme/app_colors.dart';
+import '../providers/session_provider.dart';
 import '../routing/app_routes.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -37,9 +39,14 @@ class _SplashScreenState extends State<SplashScreen>
 
     _controller.forward();
 
-    _navigationTimer = Timer(const Duration(seconds: 3), () {
+    _navigationTimer = Timer(const Duration(seconds: 2), () async {
       if (!mounted) return;
-      Navigator.of(context).pushReplacementNamed(AppRoutes.welcome);
+      final hasSession =
+          await context.read<SessionProvider>().restoreSession();
+      if (!mounted) return;
+      Navigator.of(context).pushReplacementNamed(
+        hasSession ? AppRoutes.home : AppRoutes.welcome,
+      );
     });
   }
 

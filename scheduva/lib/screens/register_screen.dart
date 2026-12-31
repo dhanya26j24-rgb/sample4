@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../core/theme/app_colors.dart';
+import '../providers/session_provider.dart';
 import '../routing/app_routes.dart';
 import '../services/authentication_service.dart';
 
@@ -117,7 +119,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     setState(() => _isSubmitting = true);
     try {
-      await _authService.register(
+      final user = await _authService.register(
         name: _nameController.text,
         username: _usernameController.text,
         email: _emailController.text,
@@ -127,6 +129,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       );
       if (!mounted) return;
 
+      context.read<SessionProvider>().setUser(user);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Account created successfully.'),
