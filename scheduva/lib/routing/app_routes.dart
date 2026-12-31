@@ -18,5 +18,6 @@ class AppRoutes {
   static const String search = '/search';
   static const String analytics = '/analytics';
   static const String profile = '/profile';
+  static const String eligibilityChecker = '/eligibility-checker';
   static const String categorySchemes = '/categories/schemes';
 }

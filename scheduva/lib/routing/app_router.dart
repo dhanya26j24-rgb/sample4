@@ -5,6 +5,7 @@ import '../screens/analytics_screen.dart';
 import '../screens/application_guide_screen.dart';
 import '../screens/calendar_screen.dart';
 import '../screens/category_schemes_screen.dart';
+import '../screens/eligibility_checker_screen.dart';
 import '../screens/favourites_documents_screen.dart';
 import '../screens/government_references_screen.dart';
 import '../screens/home_screen.dart';
@@ -113,6 +114,11 @@ class AppRouter {
       case AppRoutes.profile:
         return MaterialPageRoute<void>(
           builder: (_) => const ProfileScreen(),
+          settings: settings,
+        );
+      case AppRoutes.eligibilityChecker:
+        return MaterialPageRoute<void>(
+          builder: (_) => const EligibilityCheckerScreen(),
           settings: settings,
         );
       case AppRoutes.categorySchemes:
