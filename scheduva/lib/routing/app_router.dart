@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/government_scheme.dart';
+import '../screens/analytics_screen.dart';
 import '../screens/application_guide_screen.dart';
 import '../screens/calendar_screen.dart';
 import '../screens/category_schemes_screen.dart';
@@ -14,6 +15,7 @@ import '../screens/notifications_screen.dart';
 import '../screens/register_screen.dart';
 import '../screens/scheme_details_screen.dart';
 import '../screens/schemes_screen.dart';
+import '../screens/search_screen.dart';
 import '../screens/splash_screen.dart';
 import '../screens/welcome_screen.dart';
 import 'app_routes.dart';
@@ -95,6 +97,16 @@ class AppRouter {
       case AppRoutes.references:
         return MaterialPageRoute<void>(
           builder: (_) => const GovernmentReferencesScreen(),
+          settings: settings,
+        );
+      case AppRoutes.search:
+        return MaterialPageRoute<void>(
+          builder: (_) => const SearchScreen(),
+          settings: settings,
+        );
+      case AppRoutes.analytics:
+        return MaterialPageRoute<void>(
+          builder: (_) => const AnalyticsScreen(),
           settings: settings,
         );
       case AppRoutes.categorySchemes:

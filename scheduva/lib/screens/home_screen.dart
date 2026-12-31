@@ -203,6 +203,20 @@ class HomeScreen extends StatelessWidget {
         title: const Text(AppConstants.appName),
         actions: [
           IconButton(
+            tooltip: 'Search',
+            icon: const Icon(Icons.search_rounded),
+            onPressed: () {
+              Navigator.of(context).pushNamed(AppRoutes.search);
+            },
+          ),
+          IconButton(
+            tooltip: 'Analytics',
+            icon: const Icon(Icons.analytics_outlined),
+            onPressed: () {
+              Navigator.of(context).pushNamed(AppRoutes.analytics);
+            },
+          ),
+          IconButton(
             tooltip: 'Notifications',
             icon: Consumer<NotificationProvider>(
               builder: (context, notif, _) {
