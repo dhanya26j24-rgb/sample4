@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../core/theme/app_colors.dart';
 import '../models/government_scheme.dart';
+import '../routing/app_routes.dart';
 
 class SchemeDetailsScreen extends StatelessWidget {
   const SchemeDetailsScreen({
@@ -202,6 +203,17 @@ class SchemeDetailsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           FilledButton.icon(
+            onPressed: () {
+              Navigator.of(context).pushNamed(
+                AppRoutes.applicationGuide,
+                arguments: scheme,
+              );
+            },
+            icon: const Icon(Icons.checklist_rounded),
+            label: const Text('Start Application Guide'),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
             onPressed: () => _copyOfficialLink(context),
             icon: const Icon(Icons.open_in_new_rounded),
             label: const Text('Copy Official Website Link'),
