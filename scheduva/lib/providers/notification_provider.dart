@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
+import 'package:intl/intl.dart';
 
 import '../models/app_notification.dart';
+import '../models/government_scheme.dart';
 
 class NotificationProvider extends ChangeNotifier {
   final List<AppNotification> _notifications = [
@@ -48,5 +50,50 @@ class NotificationProvider extends ChangeNotifier {
   void deleteNotification(String id) {
     _notifications.removeWhere((n) => n.id == id);
     notifyListeners();
+  }
+
+  /// Generates expiry notifications for schemes whose deadline is within [withinDays].
+  void generateExpiryNotifications(
+    List<GovernmentScheme> schemes, {
+    int withinDays = 45,
+  }) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final format = DateFormat('d MMM yyyy');
+    var added = false;
+
+    for (final scheme in schemes) {
+      final notifId = 'expiry_${scheme.id}';
+      if (_notifications.any((n) => n.id == notifId)) continue;
+
+      DateTime? deadlineDate;
+      try {
+        deadlineDate = format.parseStrict(scheme.deadline);
+      } catch (_) {
+        continue; // Skip non-date deadlines like "Open Year-Round"
+      }
+
+      final daysLeft = deadlineDate.difference(today).inDays;
+      if (daysLeft >= 0 && daysLeft <= withinDays) {
+        final message = daysLeft == 0
+            ? '${scheme.name} closes today!'
+            : '${scheme.name} closes in $daysLeft days (${scheme.deadline}).';
+        _notifications.insert(
+          0,
+          AppNotification(
+            id: notifId,
+            title: 'Scheme Expiring Soon',
+            message: message,
+            type: NotificationType.deadline,
+            createdAt: DateTime.now(),
+          ),
+        );
+        added = true;
+      }
+    }
+
+    if (added) {
+      notifyListeners();
+    }
   }
 }
