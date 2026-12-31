@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/government_scheme.dart';
+import '../screens/admin_dashboard_screen.dart';
 import '../screens/analytics_screen.dart';
 import '../screens/application_guide_screen.dart';
 import '../screens/calendar_screen.dart';
@@ -119,6 +120,11 @@ class AppRouter {
       case AppRoutes.eligibilityChecker:
         return MaterialPageRoute<void>(
           builder: (_) => const EligibilityCheckerScreen(),
+          settings: settings,
+        );
+      case AppRoutes.adminDashboard:
+        return MaterialPageRoute<void>(
+          builder: (_) => const AdminDashboardScreen(),
           settings: settings,
         );
       case AppRoutes.categorySchemes:
