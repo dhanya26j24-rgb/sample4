@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../screens/home_screen.dart';
+import '../screens/splash_screen.dart';
+import '../screens/welcome_screen.dart';
 import 'app_routes.dart';
 
 class AppRouter {
@@ -8,6 +10,16 @@ class AppRouter {
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
+      case AppRoutes.splash:
+        return MaterialPageRoute<void>(
+          builder: (_) => const SplashScreen(),
+          settings: settings,
+        );
+      case AppRoutes.welcome:
+        return MaterialPageRoute<void>(
+          builder: (_) => const WelcomeScreen(),
+          settings: settings,
+        );
       case AppRoutes.home:
         return MaterialPageRoute<void>(
           builder: (_) => const HomeScreen(),
